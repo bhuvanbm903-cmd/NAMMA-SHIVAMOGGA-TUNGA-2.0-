@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Namma Shivamogga (Tunga 2.0)</string>
+    <string name="title_activity_main">Namma Shivamogga (Tunga 2.0)</string>
+    <string name="package_name">in.gov.shivamogga.tunga</string>
+    <string name="custom_url_scheme">in.gov.shivamogga.tunga</string>
+</resources>

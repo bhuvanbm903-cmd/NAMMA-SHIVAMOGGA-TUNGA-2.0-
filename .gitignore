@@ -1,0 +1,14 @@
+node_modules/
+dist/
+android/app/build/
+android/.gradle/
+android/build/
+.env
+.env.local
+.env.*.local
+!.env.example
+server/tunga2.sqlite
+server/tunga2.sqlite-*
+server/backups/
+server/uploads/
+*.log

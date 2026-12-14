@@ -1,0 +1,197 @@
+:root {
+  --tunga-blue: #007aff;
+  --tunga-teal: #0d9488;
+  --ios-red: #ff3b30;
+  --ios-orange: #ff9500;
+  --ios-green: #34c759;
+  --ios-indigo: #5856d6;
+
+  --bg-grouped: #f2f2f7;
+  --bg-card: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-chrome: rgba(249, 249, 251, 0.78);
+  --bg-pill: rgba(118, 118, 128, 0.12);
+
+  --label-primary: #000000;
+  --label-secondary: rgba(60, 60, 67, 0.68);
+  --label-tertiary: rgba(60, 60, 67, 0.36);
+
+  --separator: rgba(60, 60, 67, 0.22);
+  --hairline: rgba(60, 60, 67, 0.14);
+  --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+
+  --dt-scale: 1;
+  --spring-ease: cubic-bezier(0.22, 1.0, 0.36, 1.0);
+  --font-ios: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text',
+    'Inter', 'Noto Sans Kannada', 'Noto Sans Devanagari', sans-serif;
+}
+
+[data-theme='dark'] {
+  --bg-grouped: #000000;
+  --bg-card: #1c1c1e;
+  --bg-elevated: #2c2c2e;
+  --bg-chrome: rgba(28, 28, 30, 0.8);
+  --bg-pill: rgba(118, 118, 128, 0.28);
+
+  --label-primary: #ffffff;
+  --label-secondary: rgba(235, 235, 245, 0.68);
+  --label-tertiary: rgba(235, 235, 245, 0.38);
+
+  --separator: rgba(84, 84, 88, 0.65);
+  --hairline: rgba(255, 255, 255, 0.12);
+  --card-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+
+[data-dynamic-type='large'] {
+  --dt-scale: 1.12;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: var(--font-ios);
+  background: var(--bg-grouped);
+  color: var(--label-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Responsive iPhone Shell on wide viewports, full bleed on mobile */
+.iphone-stage {
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  background: linear-gradient(135deg, #0b192c 0%, #0d3b46 50%, #111827 100%);
+}
+
+.iphone-viewport {
+  width: 100%;
+  max-width: 430px;
+  height: 100dvh;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-grouped);
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 520px) {
+  .iphone-stage {
+    padding: 16px 0;
+    align-items: center;
+  }
+  .iphone-viewport {
+    height: min(92dvh, 880px);
+    border-radius: 46px;
+    border: 8px solid #1c1c1e;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.14);
+  }
+}
+
+/* iOS Dynamic Type Classes */
+.ios-large-title {
+  font-size: calc(34px * var(--dt-scale));
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+
+.ios-title-2 {
+  font-size: calc(22px * var(--dt-scale));
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  margin: 0;
+}
+
+.ios-headline {
+  font-size: calc(17px * var(--dt-scale));
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+.ios-body {
+  font-size: calc(16px * var(--dt-scale));
+  line-height: 1.42;
+  font-weight: 400;
+  margin: 0;
+}
+
+.ios-subheadline {
+  font-size: calc(14px * var(--dt-scale));
+  line-height: 1.35;
+  font-weight: 400;
+  margin: 0;
+}
+
+.ios-caption {
+  font-size: calc(12px * var(--dt-scale));
+  line-height: 1.3;
+  font-weight: 500;
+  margin: 0;
+}
+
+.ios-footnote {
+  font-size: calc(11px * var(--dt-scale));
+  line-height: 1.25;
+  font-weight: 500;
+  margin: 0;
+}
+
+/* Shimmer Loader */
+@keyframes ios-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.ios-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--bg-pill) 25%,
+    rgba(142, 142, 147, 0.22) 50%,
+    var(--bg-pill) 75%
+  );
+  background-size: 200% 100%;
+  animation: ios-shimmer 1.4s infinite linear;
+  border-radius: 12px;
+}
+
+/* Smooth hide scrollbar for horizontal carousels */
+.hide-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media print {
+  .iphone-stage {
+    background: #fff;
+    padding: 0;
+  }
+  .iphone-viewport {
+    max-width: 100%;
+    height: auto;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
