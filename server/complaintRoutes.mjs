@@ -287,7 +287,7 @@ export async function handleComplaintRoutes({ req, res, apiPath, db, uploadsDir,
     }
 
     // Scoped single staff complaint routes
-    const staffMatch = apiPath.match(/^\/staff\/complaints\/([^/]+)(?:\/(assign|transfer|status|proof))?$/);
+    const staffMatch = apiPath.match(/^\/staff\/complaints\/([^/]+)(?:\/(assign|status|proof))?$/);
     if (staffMatch) {
       const ticketId = decodeURIComponent(staffMatch[1]);
       const action = staffMatch[2];
@@ -342,42 +342,6 @@ export async function handleComplaintRoutes({ req, res, apiPath, db, uploadsDir,
           newValue: { status: 'ASSIGNED', assignedWorkerId: assignee.id },
         });
         return { status: 200, data: hydrateTicketRow(getScopedComplaint(db, auth.actor, ticketId), db) };
-      }
-
-      if (req.method === 'POST' && action === 'transfer') {
-        const transferCheck = requireRole(auth.actor, ['department_head', 'commissioner', 'super_admin']);
-        if (!transferCheck.ok) return { status: 403, data: { error: 'Only Department Head, Commissioner, or Super Admin can transfer.' } };
-        const body = await readBody(req);
-        const nextDept = body.departmentId ? String(body.departmentId) : row.department_id;
-        const nextWard = body.wardId ? Number(body.wardId) : ticket.wardId;
-        if (auth.actor.role === 'department_head' && nextDept !== auth.actor.departmentId) {
-          return { status: 403, data: { error: 'Department Head can transfer only within own department.' } };
-        }
-        const now = Date.now();
-        ticket.departmentId = nextDept;
-        ticket.wardId = nextWard;
-        ticket.updatedAtEpoch = now;
-        ticket.auditTimeline.push({
-          eventId: `EVT-${now}-XFER`,
-          actorUid: auth.actor.id,
-          actorName: auth.actor.fullName,
-          actorRole: auth.actor.role,
-          actionType: 'ESCALATED',
-          timestampEpoch: now,
-          notes: String(body.reason ?? `Transferred to ${nextDept} Ward ${nextWard}.`),
-        });
-        saveTicketRow(db, ticket, { departmentId: nextDept, assignedWorkerId: null });
-        appendAuditLog(db, {
-          actorUserId: auth.actor.id,
-          actorUsername: auth.actor.username,
-          actorRole: auth.actor.role,
-          action: 'COMPLAINT_TRANSFERRED',
-          entityType: 'tickets',
-          entityId: ticketId,
-          oldValue: { departmentId: row.department_id, wardId: row.wardId },
-          newValue: { departmentId: nextDept, wardId: nextWard },
-        });
-        return { status: 200, data: ticket };
       }
 
       if ((req.method === 'POST' || req.method === 'PATCH') && action === 'status') {

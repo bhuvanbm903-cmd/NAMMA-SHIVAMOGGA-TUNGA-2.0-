@@ -28,7 +28,7 @@ interface StaffMemberSummary {
 
 export const StaffQueueScreen: React.FC = () => {
   const { t } = useTranslation();
-  const { session, openTicketDetail, showToast, refreshData } = useAppState();
+  const { session, tickets: fallbackTickets, openTicketDetail, showToast, refreshData, transitionStatus, submitOfficialProof } = useAppState();
   const role = String(session?.role ?? '').toLowerCase();
 
   const [queue, setQueue] = useState<GrievanceTicket[]>([]);
@@ -50,6 +50,17 @@ export const StaffQueueScreen: React.FC = () => {
     setError(null);
     try {
       const res = await authClient.authedFetch('/staff/complaints');
+      if (res.status === 404) {
+        const body = (await res.json().catch(() => ({}))) as { error?: string };
+        if (typeof body.error !== 'string') {
+          const deptFilter = session?.departmentId;
+          const scoped = deptFilter && ['department_head', 'ward_engineer', 'field_worker'].includes(role)
+            ? fallbackTickets.filter((tk) => (tk.departmentId ?? tk.agencyId) === deptFilter || tk.department === deptFilter)
+            : fallbackTickets;
+          setQueue(scoped);
+          return;
+        }
+      }
       if (!res.ok) {
         const body = (await res.json().catch(() => ({}))) as { error?: string };
         throw new Error(body.error ?? `Failed to load queue (${res.status})`);
@@ -65,7 +76,7 @@ export const StaffQueueScreen: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [role]);
+  }, [role, session?.departmentId, fallbackTickets]);
 
   useEffect(() => {
     void loadQueue();
@@ -77,6 +88,13 @@ export const StaffQueueScreen: React.FC = () => {
       body: JSON.stringify({ status, notes: `Updated to ${status}` }),
     });
     const json = (await res.json().catch(() => ({}))) as { error?: string };
+    if (res.status === 404 && typeof json.error !== 'string') {
+      await transitionStatus(ticketId, status, `Updated to ${status}`);
+      triggerHaptic('success');
+      showToast(`Ticket updated to ${status}`);
+      await loadQueue();
+      return;
+    }
     if (!res.ok) {
       showToast(json.error ?? 'Failed to update status');
       return;
@@ -161,7 +179,20 @@ export const StaffQueueScreen: React.FC = () => {
       }),
     });
     const json = (await res.json().catch(() => ({}))) as { error?: string };
-    if (!res.ok) {
+    if (res.status === 404 && typeof json.error !== 'string') {
+      try {
+        await submitOfficialProof({
+          ticketId: proofTicket.ticketId,
+          officialGeoPoint: officialGps,
+          afterMedia: proofMedia,
+          remarks,
+          crewLog,
+        });
+      } catch (err) {
+        setProofError(err instanceof Error ? err.message : 'Proof rejected');
+        return;
+      }
+    } else if (!res.ok) {
       setProofError(json.error ?? 'Proof rejected');
       return;
     }
@@ -336,16 +367,26 @@ export const StaffQueueScreen: React.FC = () => {
 };
 
 export const StaffMapScreen: React.FC = () => {
-  const { wards, session, openTicketDetail } = useAppState();
+  const { wards, tickets: fallbackTickets, session, openTicketDetail } = useAppState();
   const [tickets, setTickets] = useState<GrievanceTicket[]>([]);
 
   useEffect(() => {
     void authClient
       .authedFetch('/staff/complaints')
-      .then((res) => (res.ok ? (res.json() as Promise<GrievanceTicket[]>) : []))
+      .then(async (res) => {
+        if (res.ok) return (await res.json()) as GrievanceTicket[];
+        if (res.status === 404) {
+          const deptFilter = session?.departmentId;
+          const role = String(session?.role ?? '').toLowerCase();
+          return deptFilter && ['department_head', 'ward_engineer', 'field_worker'].includes(role)
+            ? fallbackTickets.filter((tk) => (tk.departmentId ?? tk.agencyId) === deptFilter || tk.department === deptFilter)
+            : fallbackTickets;
+        }
+        return [];
+      })
       .then(setTickets)
-      .catch(() => setTickets([]));
-  }, [session?.uid, session?.role]);
+      .catch(() => setTickets(fallbackTickets));
+  }, [session?.uid, session?.role, session?.departmentId, fallbackTickets]);
 
   return (
     <LargeTitleScaffold

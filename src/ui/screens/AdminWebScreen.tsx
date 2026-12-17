@@ -38,9 +38,23 @@ interface DashboardData {
   byDepartment: { departmentId: string; total: number; open: number }[];
 }
 
+const STATIC_DEPARTMENTS: DepartmentRecord[] = [
+  { id: 'ENGINEERING_ROADS', code: 'ENGINEERING_ROADS', nameEn: 'Engineering/Roads', nameKn: 'ಇಂಜಿನಿಯರಿಂಗ್/ರಸ್ತೆಗಳು', headUserId: null, isActive: true },
+  { id: 'SOLID_WASTE', code: 'SOLID_WASTE', nameEn: 'Solid Waste', nameKn: 'ಘನ ತ್ಯಾಜ್ಯ ನಿರ್ವಹಣೆ', headUserId: null, isActive: true },
+  { id: 'STREETLIGHTS', code: 'STREETLIGHTS', nameEn: 'Streetlights', nameKn: 'ಬೀದಿ ದೀಪಗಳು', headUserId: null, isActive: true },
+  { id: 'WATER_SUPPLY_UGD', code: 'WATER_SUPPLY_UGD', nameEn: 'Water Supply and UGD', nameKn: 'ನೀರು ಸರಬರಾಜು ಮತ್ತು ಒಳಚರಂಡಿ', headUserId: null, isActive: true },
+  { id: 'STORM_WATER', code: 'STORM_WATER', nameEn: 'Storm Water', nameKn: 'ಮಳೆನೀರು ಚರಂಡಿ', headUserId: null, isActive: true },
+  { id: 'HEALTH', code: 'HEALTH', nameEn: 'Health', nameKn: 'ಆರೋಗ್ಯ ವಿಭಾಗ', headUserId: null, isActive: true },
+  { id: 'ANIMAL_CONTROL', code: 'ANIMAL_CONTROL', nameEn: 'Animal Control', nameKn: 'ಪ್ರಾಣಿ ನಿಯಂತ್ರಣ', headUserId: null, isActive: true },
+  { id: 'PARKS', code: 'PARKS', nameEn: 'Parks', nameKn: 'ಉದ್ಯಾನವನಗಳು', headUserId: null, isActive: true },
+  { id: 'TOWN_PLANNING', code: 'TOWN_PLANNING', nameEn: 'Town Planning', nameKn: 'ನಗರ ಯೋಜನೆ', headUserId: null, isActive: true },
+  { id: 'REVENUE', code: 'REVENUE', nameEn: 'Revenue', nameKn: 'ಕಂದಾಯ ವಿಭಾಗ', headUserId: null, isActive: true },
+  { id: 'MESCOM', code: 'MESCOM', nameEn: 'MESCOM', nameKn: 'ಮೆಸ್ಕಾಂ (ವಿದ್ಯುತ್)', headUserId: null, isActive: true },
+];
+
 export const AdminWebScreen: React.FC = () => {
   const { t } = useTranslation();
-  const { session, openTicketDetail, showToast } = useAppState();
+  const { session, tickets: appTickets, wards: appWards, openTicketDetail, showToast, transitionStatus } = useAppState();
   const isSuperAdmin = String(session?.role ?? '').toLowerCase() === 'super_admin';
 
   const [section, setSection] = useState<AdminSection>('dashboard');
@@ -88,6 +102,79 @@ export const AdminWebScreen: React.FC = () => {
       ]);
       if (!dashRes.ok) {
         const err = (await dashRes.json().catch(() => ({}))) as { error?: string };
+        if (dashRes.status === 404 && typeof err.error !== 'string') {
+          const deptMap = new Map<string, { departmentId: string; total: number; open: number }>();
+          for (const tk of appTickets) {
+            const key = tk.departmentId ?? tk.agencyId ?? 'ENGINEERING_ROADS';
+            const entry = deptMap.get(key) ?? { departmentId: key, total: 0, open: 0 };
+            entry.total += 1;
+            if (tk.status !== 'CITIZEN_VERIFIED') entry.open += 1;
+            deptMap.set(key, entry);
+          }
+          setDashboard({
+            counts: {
+              totalComplaints: appTickets.length,
+              openComplaints: appTickets.filter((tk) => tk.status !== 'CITIZEN_VERIFIED').length,
+              escalatedComplaints: appTickets.filter((tk) => tk.status === 'ESCALATED' || tk.status === 'REOPENED').length,
+              resolvedComplaints: appTickets.filter((tk) => tk.status === 'CITIZEN_VERIFIED').length,
+              totalUsers: 1,
+              staffUsers: 1,
+              activeDepartments: STATIC_DEPARTMENTS.length,
+              activeWards: appWards.length,
+            },
+            byDepartment: Array.from(deptMap.values()),
+          });
+          setDepartments((prev) => (prev.length > 0 ? prev : STATIC_DEPARTMENTS));
+          setWards((prev) =>
+            prev.length > 0
+              ? prev
+              : appWards.map((w) => ({
+                  wardNumber: w.wardId,
+                  nameEn: w.nameEn,
+                  nameKn: w.nameKn,
+                  zone: w.smcZone,
+                  isActive: true,
+                })),
+          );
+          setComplaints(appTickets);
+          setUsers(
+            session
+              ? [
+                  {
+                    id: session.uid,
+                    username: session.username ?? 'BHUVAN_BM',
+                    fullName: session.name,
+                    phone: session.phone || null,
+                    role: (String(session.role).toLowerCase() as ServerRole) || 'super_admin',
+                    departmentId: session.departmentId ?? null,
+                    wardId: session.assignedWardId,
+                    isDemo: Boolean(session.isDemo),
+                    isBlocked: false,
+                    mustChangePassword: false,
+                    failedAttempts: 0,
+                    createdAt: Date.now(),
+                  },
+                ]
+              : [],
+          );
+          setAuditLogs(
+            appTickets.flatMap((tk) =>
+              tk.auditTimeline.map((ev) => ({
+                id: ev.eventId,
+                actorUserId: ev.actorUid,
+                actorUsername: ev.actorName,
+                actorRole: String(ev.actorRole),
+                action: ev.actionType,
+                entityType: 'tickets',
+                entityId: tk.ticketId,
+                oldValue: null,
+                newValue: { notes: ev.notes },
+                createdAt: ev.timestampEpoch,
+              })),
+            ),
+          );
+          return;
+        }
         throw new Error(err.error ?? `Admin API error (${dashRes.status})`);
       }
       setDashboard((await dashRes.json()) as DashboardData);
@@ -111,7 +198,7 @@ export const AdminWebScreen: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [isSuperAdmin]);
+  }, [isSuperAdmin, appTickets, appWards, session]);
 
   useEffect(() => {
     void loadSection();
@@ -264,6 +351,12 @@ export const AdminWebScreen: React.FC = () => {
       method: 'POST',
       body: JSON.stringify({ status: 'ESCALATED', notes: 'Escalated from Commissioner / Admin Console' }),
     });
+    if (res.status === 404) {
+      await transitionStatus(ticketId, 'ESCALATED', 'Escalated from Commissioner / Admin Console');
+      showToast(`Ticket ${ticketId} escalated.`);
+      await loadSection();
+      return;
+    }
     if (res.ok) {
       showToast(`Ticket ${ticketId} escalated.`);
       await loadSection();
