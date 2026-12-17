@@ -119,7 +119,10 @@ function detectPlatform(preferAdminWeb = false): 'IOS' | 'ANDROID' | 'WEB' | 'AD
 }
 
 function isNetworkFailure(err: unknown): boolean {
-  return err instanceof TypeError || (err instanceof Error && /Failed to parse URL|fetch|NetworkError|ECONNREFUSED/i.test(err.message));
+  return (
+    err instanceof TypeError ||
+    (err instanceof Error && /Backend API not mounted|Failed to parse URL|fetch|NetworkError|ECONNREFUSED/i.test(err.message))
+  );
 }
 
 export class BilingualAuthError extends Error {
@@ -202,6 +205,9 @@ export class AuthClientService {
     });
     const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
     if (!res.ok) {
+      if (res.status === 404 && typeof json.error !== 'string') {
+        throw new Error('Backend API not mounted (404)');
+      }
       throw new BilingualAuthError(
         String(json.error ?? `Request failed (${res.status})`),
         String(json.errorKn ?? json.error ?? 'ದೋಷ ಸಂಭವಿಸಿದೆ.'),
@@ -500,6 +506,7 @@ export class AuthClientService {
   > {
     try {
       const res = await this.authedFetch('/auth/me');
+      if (res.status === 404) return { status: 'offline' };
       if (res.status === 401 || res.status === 403) return { status: 'unauthorized' };
       if (!res.ok) return { status: 'offline' };
       const json = (await res.json()) as { user: ServerUserDto; adminIdleTimeoutMinutes?: number };

@@ -441,6 +441,14 @@ function isVitestJsdom(): boolean {
   }
 }
 
+async function isUnmountedBackend404(res: Response): Promise<{ unmounted: boolean; error?: string }> {
+  const errBody = (await res.json().catch(() => ({}))) as { error?: string };
+  if (res.status === 404 && typeof errBody.error !== 'string') {
+    return { unmounted: true };
+  }
+  return { unmounted: false, error: errBody.error };
+}
+
 export class HybridRestGrievanceRepository extends LocalGrievanceRepository {
   private readonly baseUrl: string;
 
@@ -471,7 +479,11 @@ export class HybridRestGrievanceRepository extends LocalGrievanceRepository {
       if (res.status === 401 || res.status === 403) {
         return [];
       }
-      throw new Error(`Failed to fetch complaints (${res.status})`);
+      const check = await isUnmountedBackend404(res);
+      if (check.unmounted) {
+        return super.listTickets();
+      }
+      throw new Error(check.error ?? `Failed to fetch complaints (${res.status})`);
     } catch (err) {
       if (isVitestJsdom()) {
         if (typeof console !== 'undefined') console.warn('[REST fallback listTickets]', err);
@@ -532,11 +544,14 @@ export class HybridRestGrievanceRepository extends LocalGrievanceRepository {
       method: 'POST',
       body: JSON.stringify(payload),
     });
-    const json = (await res.json().catch(() => ({}))) as GrievanceTicket & { error?: string };
-    if (!res.ok) {
-      throw new Error(json.error ?? 'Failed to save complaint on server.');
+    if (res.ok) {
+      return (await res.json()) as GrievanceTicket;
     }
-    return json;
+    const check = await isUnmountedBackend404(res);
+    if (check.unmounted) {
+      return super.createTicket(input);
+    }
+    throw new Error(check.error ?? 'Failed to save complaint on server.');
   }
 
   override async listBroadcasts(): Promise<CivicBroadcast[]> {
@@ -544,6 +559,10 @@ export class HybridRestGrievanceRepository extends LocalGrievanceRepository {
       const res = await this.fetchAuthed('/broadcasts');
       if (res.ok) {
         return (await res.json()) as CivicBroadcast[];
+      }
+      const check = await isUnmountedBackend404(res);
+      if (check.unmounted) {
+        return super.listBroadcasts();
       }
     } catch (err) {
       if (isVitestJsdom()) {
@@ -563,11 +582,12 @@ export class HybridRestGrievanceRepository extends LocalGrievanceRepository {
         method: 'POST',
         body: JSON.stringify(broadcast),
       });
-      const json = (await res.json().catch(() => ({}))) as CivicBroadcast & { error?: string };
-      if (!res.ok) {
-        throw new Error(json.error ?? 'Failed to publish broadcast.');
+      if (res.ok) return (await res.json()) as CivicBroadcast;
+      const check = await isUnmountedBackend404(res);
+      if (check.unmounted) {
+        return super.publishBroadcast(broadcast);
       }
-      return json;
+      throw new Error(check.error ?? 'Failed to publish broadcast.');
     } catch (err) {
       if (isVitestJsdom() && err instanceof Error && /Failed to parse URL|fetch|NetworkError/i.test(err.message)) {
         return super.publishBroadcast(broadcast);
@@ -590,8 +610,9 @@ export class HybridRestGrievanceRepository extends LocalGrievanceRepository {
         body: JSON.stringify({ status: params.toStatus, notes: params.notes }),
       });
       if (res.ok) return (await res.json()) as GrievanceTicket;
-      const errBody = (await res.json().catch(() => ({}))) as { error?: string };
-      throw new Error(errBody.error ?? 'Transition denied.');
+      const check = await isUnmountedBackend404(res);
+      if (check.unmounted) return super.transitionStatus(params);
+      throw new Error(check.error ?? 'Transition denied.');
     } catch (err) {
       if (isVitestJsdom() && err instanceof Error && /Failed to parse URL|fetch|NetworkError/i.test(err.message)) {
         return super.transitionStatus(params);
@@ -612,8 +633,9 @@ export class HybridRestGrievanceRepository extends LocalGrievanceRepository {
         }),
       });
       if (res.ok) return (await res.json()) as GrievanceTicket;
-      const errBody = (await res.json().catch(() => ({}))) as { error?: string };
-      throw new Error(errBody.error ?? 'Proof rejected.');
+      const check = await isUnmountedBackend404(res);
+      if (check.unmounted) return super.submitOfficialProof(input);
+      throw new Error(check.error ?? 'Proof rejected.');
     } catch (err) {
       if (isVitestJsdom() && err instanceof Error && /Failed to parse URL|fetch|NetworkError/i.test(err.message)) {
         return super.submitOfficialProof(input);
@@ -635,8 +657,9 @@ export class HybridRestGrievanceRepository extends LocalGrievanceRepository {
         body: JSON.stringify({ rating: params.rating, feedback: params.feedback }),
       });
       if (res.ok) return (await res.json()) as GrievanceTicket;
-      const errBody = (await res.json().catch(() => ({}))) as { error?: string };
-      throw new Error(errBody.error ?? 'Cannot confirm ticket.');
+      const check = await isUnmountedBackend404(res);
+      if (check.unmounted) return super.verifyTicketFixed(params);
+      throw new Error(check.error ?? 'Cannot confirm ticket.');
     } catch (err) {
       if (isVitestJsdom() && err instanceof Error && /Failed to parse URL|fetch|NetworkError/i.test(err.message)) {
         return super.verifyTicketFixed(params);
@@ -657,8 +680,9 @@ export class HybridRestGrievanceRepository extends LocalGrievanceRepository {
         body: JSON.stringify({ reason: params.reason }),
       });
       if (res.ok) return (await res.json()) as GrievanceTicket;
-      const errBody = (await res.json().catch(() => ({}))) as { error?: string };
-      throw new Error(errBody.error ?? 'Cannot reopen ticket.');
+      const check = await isUnmountedBackend404(res);
+      if (check.unmounted) return super.reopenTicket(params);
+      throw new Error(check.error ?? 'Cannot reopen ticket.');
     } catch (err) {
       if (isVitestJsdom() && err instanceof Error && /Failed to parse URL|fetch|NetworkError/i.test(err.message)) {
         return super.reopenTicket(params);
