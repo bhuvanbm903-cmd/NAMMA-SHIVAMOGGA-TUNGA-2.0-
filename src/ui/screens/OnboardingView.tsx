@@ -108,7 +108,7 @@ export const ForcePasswordChangeView: React.FC = () => {
 
 export const OnboardingView: React.FC = () => {
   const { language, setLanguage } = useTranslation();
-  const { signIn, setConsent, consent, showToast } = useAppState();
+  const { signIn, setConsent, consent, showToast, darkMode, setDarkMode } = useAppState();
 
   const [portalTab, setPortalTab] = useState<PortalTab>('citizen');
   const [selectedDepartment, setSelectedDepartment] = useState<string>('ENGINEERING_ROADS');
@@ -272,7 +272,7 @@ export const OnboardingView: React.FC = () => {
     display: 'block',
     fontSize: 12.5,
     fontWeight: 600,
-    color: 'rgba(255, 255, 255, 0.94)',
+    color: 'var(--label-secondary)',
     marginBottom: 6,
   };
 
@@ -280,11 +280,11 @@ export const OnboardingView: React.FC = () => {
     width: '100%',
     padding: '11px 13px',
     borderRadius: 12,
-    border: '1px solid rgba(255, 255, 255, 0.34)',
-    background: 'rgba(255, 255, 255, 0.16)',
-    color: '#FFFFFF',
+    border: '0.5px solid var(--separator)',
+    background: 'var(--bg-grouped)',
+    color: 'var(--label-primary)',
     fontSize: 14,
-    fontFamily: "'Inter', 'Poppins', 'Noto Sans Kannada', 'Noto Sans Devanagari', sans-serif",
+    fontFamily: 'var(--font-ios)',
     outline: 'none',
   };
 
@@ -298,8 +298,7 @@ export const OnboardingView: React.FC = () => {
     position: 'absolute',
     left: 12,
     pointerEvents: 'none',
-    color: '#FFFFFF',
-    opacity: 0.9,
+    color: 'var(--label-secondary)',
     display: 'flex',
     alignItems: 'center',
   };
@@ -309,63 +308,46 @@ export const OnboardingView: React.FC = () => {
 
   return (
     <div
-      className="login-gh-root"
+      className="login-ios-root"
       style={{
         flex: 1,
         display: 'flex',
         flexDirection: 'column',
         position: 'relative',
-        backgroundColor: '#1B4332',
-        backgroundImage: "url('/login-bg.jpg'), linear-gradient(155deg, #2B5876 0%, #D97736 48%, #1B4332 100%)",
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        backgroundRepeat: 'no-repeat',
-        color: '#FFFFFF',
+        background: 'var(--bg-grouped)',
+        color: 'var(--label-primary)',
         overflowY: 'auto',
         overflowX: 'hidden',
-        fontFamily: "'Inter', 'Poppins', 'Noto Sans Kannada', 'Noto Sans Devanagari', sans-serif",
+        fontFamily: 'var(--font-ios)',
+        transition: 'background-color 0.25s ease, color 0.25s ease',
       }}
     >
       <style>{`
-        .login-gh-root {
+        .login-ios-root {
           scroll-behavior: smooth;
         }
-        .login-gh-input::placeholder {
-          color: rgba(255, 255, 255, 0.72);
+        .login-ios-input::placeholder {
+          color: var(--label-tertiary);
         }
-        .login-gh-input:focus-visible,
-        .login-gh-btn:focus-visible {
-          outline: 2px solid #A8D672;
+        .login-ios-input:focus-visible,
+        .login-ios-btn:focus-visible {
+          outline: 2px solid var(--tunga-blue);
           outline-offset: 2px;
         }
-        .login-gh-input:focus {
-          border-color: rgba(255, 255, 255, 0.8) !important;
-          background: rgba(255, 255, 255, 0.22) !important;
+        .login-ios-input:focus {
+          border-color: var(--tunga-blue) !important;
+          box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.18);
         }
-        .login-gh-btn {
-          transition: transform 0.22s ease, filter 0.2s ease, opacity 0.2s ease;
+        .login-ios-btn {
+          transition: transform 0.22s var(--spring-ease), opacity 0.2s ease;
         }
-        .login-gh-btn:hover:not(:disabled) {
-          filter: brightness(1.06);
-        }
-        .login-gh-btn:active:not(:disabled) {
+        .login-ios-btn:active:not(:disabled) {
           transform: scale(0.98);
+          opacity: 0.9;
         }
       `}</style>
 
-      {/* Light dark overlay for readability */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          inset: 0,
-          background: 'rgba(10, 18, 14, 0.34)',
-          pointerEvents: 'none',
-          zIndex: 0,
-        }}
-      />
-
-      {/* Translucent Navigation Bar */}
+      {/* Translucent iOS Navigation Bar (matching inside app) */}
       <header
         style={{
           position: 'sticky',
@@ -375,34 +357,70 @@ export const OnboardingView: React.FC = () => {
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: 8,
-          background: 'rgba(15, 23, 18, 0.42)',
-          backdropFilter: 'blur(16px)',
-          WebkitBackdropFilter: 'blur(16px)',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.2)',
+          background: 'var(--bg-chrome)',
+          backdropFilter: 'blur(22px) saturate(180%)',
+          WebkitBackdropFilter: 'blur(22px) saturate(180%)',
+          borderBottom: '0.5px solid var(--hairline)',
           zIndex: 10,
           flexShrink: 0,
         }}
       >
         <div style={{ minWidth: 0 }}>
-          <div style={{ fontSize: 17, fontWeight: 700, color: '#FFFFFF' }}>
+          <div style={{ fontSize: 17, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--label-primary)' }}>
             Smart Shivamogga
           </div>
-          <div style={{ fontSize: 11, color: 'rgba(255, 255, 255, 0.82)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          <div style={{ fontSize: 11, color: 'var(--label-secondary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             ನಮ್ಮ ಶಿವಮೊಗ್ಗ • Civic Services Portal
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+          {/* True OLED Dark / White Mode Toggle */}
+          <button
+            type="button"
+            className="login-ios-btn"
+            data-testid="login-theme-toggle"
+            aria-label={darkMode ? 'Switch to White Mode' : 'Switch to True OLED Dark Mode'}
+            title={darkMode ? 'White Mode' : 'True OLED Dark Mode'}
+            onClick={() => {
+              triggerHaptic('selection');
+              setDarkMode(!darkMode);
+            }}
+            style={{
+              width: 30,
+              height: 30,
+              borderRadius: 999,
+              border: '0.5px solid var(--hairline)',
+              background: 'var(--bg-pill)',
+              color: 'var(--label-primary)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              padding: 0,
+            }}
+          >
+            {darkMode ? (
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFD60A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+            ) : (
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+            )}
+          </button>
+
           {/* Language Switcher (ಕ / EN / हि) */}
           <div
             style={{
               position: 'relative',
               display: 'grid',
               gridTemplateColumns: 'repeat(3, 1fr)',
-              width: 96,
-              background: 'rgba(255, 255, 255, 0.14)',
-              border: '1px solid rgba(255, 255, 255, 0.28)',
-              padding: 2.5,
+              width: 88,
+              background: 'var(--bg-pill)',
+              padding: 2,
               borderRadius: 999,
             }}
           >
@@ -410,15 +428,15 @@ export const OnboardingView: React.FC = () => {
               aria-hidden="true"
               style={{
                 position: 'absolute',
-                top: 2.5,
-                bottom: 2.5,
-                left: 2.5,
-                width: 'calc((100% - 5px) / 3)',
+                top: 2,
+                bottom: 2,
+                left: 2,
+                width: 'calc((100% - 4px) / 3)',
                 borderRadius: 999,
-                background: 'linear-gradient(135deg, #A8D672 0%, #2E7D4F 100%)',
-                boxShadow: '0 2px 6px rgba(0, 0, 0, 0.22)',
+                background: 'var(--bg-card)',
+                boxShadow: '0 1px 4px rgba(0, 0, 0, 0.14)',
                 transform: `translateX(${langIndex * 100}%)`,
-                transition: 'transform 0.28s ease',
+                transition: 'transform 0.28s var(--spring-ease)',
                 pointerEvents: 'none',
               }}
             />
@@ -426,7 +444,7 @@ export const OnboardingView: React.FC = () => {
               <button
                 key={lng}
                 type="button"
-                className="login-gh-btn"
+                className="login-ios-btn"
                 onClick={() => {
                   triggerHaptic('selection');
                   setLanguage(lng);
@@ -440,7 +458,7 @@ export const OnboardingView: React.FC = () => {
                   fontSize: 10.5,
                   fontWeight: 700,
                   background: 'transparent',
-                  color: '#FFFFFF',
+                  color: language === lng ? '#007AFF' : 'var(--label-secondary)',
                   cursor: 'pointer',
                 }}
               >
@@ -451,7 +469,7 @@ export const OnboardingView: React.FC = () => {
 
           <button
             type="button"
-            className="login-gh-btn"
+            className="login-ios-btn"
             data-testid="header-login-btn"
             onClick={() => {
               triggerHaptic('selection');
@@ -459,15 +477,14 @@ export const OnboardingView: React.FC = () => {
               setErrorMsg(null);
             }}
             style={{
-              border: '1px solid rgba(255, 255, 255, 0.35)',
+              border: 'none',
               borderRadius: 999,
-              padding: '6px 14px',
-              background: 'linear-gradient(135deg, #A8D672 0%, #2E7D4F 100%)',
+              padding: '6px 12px',
+              background: '#007AFF',
               color: '#FFFFFF',
               fontWeight: 700,
-              fontSize: 12.5,
+              fontSize: 12,
               cursor: 'pointer',
-              textShadow: '0 1px 2px rgba(0, 0, 0, 0.22)',
             }}
           >
             Login
@@ -475,48 +492,45 @@ export const OnboardingView: React.FC = () => {
         </div>
       </header>
 
-      <main style={{ position: 'relative', zIndex: 2, padding: '20px 16px 24px', display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <main style={{ position: 'relative', zIndex: 2, padding: '18px 16px 28px', display: 'flex', flexDirection: 'column', gap: 14 }}>
         <section
           style={{
-            background: 'rgba(255, 255, 255, 0.14)',
-            backdropFilter: 'blur(20px)',
-            WebkitBackdropFilter: 'blur(20px)',
-            border: '1px solid rgba(255, 255, 255, 0.35)',
-            borderRadius: 32,
-            padding: '22px 18px',
-            boxShadow: '0 18px 42px rgba(0, 0, 0, 0.28)',
+            background: 'var(--bg-card)',
+            border: '0.5px solid var(--hairline)',
+            borderRadius: 20,
+            padding: '20px 16px',
+            boxShadow: 'var(--card-shadow)',
           }}
         >
-          <h1 style={{ fontSize: 20, fontWeight: 700, textAlign: 'center', color: '#FFFFFF', margin: '0 0 16px', textShadow: '0 1px 3px rgba(0, 0, 0, 0.2)' }}>
+          <h1 style={{ fontSize: 20, fontWeight: 700, textAlign: 'center', letterSpacing: '-0.015em', color: 'var(--label-primary)', margin: '0 0 16px' }}>
             {mode === 'signup' ? 'Citizen Sign Up' : mode === 'forgot' ? 'Reset Password' : 'Welcome – please login'}
           </h1>
 
-          {/* 3 Portal Tabs: Translucent glass track with green gradient on selected tab */}
+          {/* 3 Portal Tabs: Native iOS Segmented Control */}
           <div
             style={{
               position: 'relative',
               display: 'grid',
               gridTemplateColumns: '1fr 1fr 1fr',
-              padding: 3.5,
-              borderRadius: 14,
-              background: 'rgba(255, 255, 255, 0.12)',
-              border: '1px solid rgba(255, 255, 255, 0.25)',
-              marginBottom: 14,
+              padding: 3,
+              borderRadius: 12,
+              background: 'var(--bg-pill)',
+              marginBottom: 12,
             }}
           >
             <div
               aria-hidden="true"
               style={{
                 position: 'absolute',
-                top: 3.5,
-                bottom: 3.5,
-                left: 3.5,
-                width: 'calc((100% - 7px) / 3)',
-                borderRadius: 11,
-                background: 'linear-gradient(135deg, #A8D672 0%, #2E7D4F 100%)',
-                boxShadow: '0 3px 10px rgba(0, 0, 0, 0.22)',
+                top: 3,
+                bottom: 3,
+                left: 3,
+                width: 'calc((100% - 6px) / 3)',
+                borderRadius: 9.5,
+                background: 'var(--bg-elevated)',
+                boxShadow: '0 1px 4px rgba(0, 0, 0, 0.14)',
                 transform: `translateX(${portalIndex * 100}%)`,
-                transition: 'transform 0.3s ease',
+                transition: 'transform 0.3s var(--spring-ease)',
                 pointerEvents: 'none',
               }}
             />
@@ -532,7 +546,7 @@ export const OnboardingView: React.FC = () => {
                 <button
                   key={tab.id}
                   type="button"
-                  className="login-gh-btn"
+                  className="login-ios-btn"
                   data-testid={`role-tab-${tab.id}`}
                   onClick={() => {
                     triggerHaptic('selection');
@@ -547,14 +561,13 @@ export const OnboardingView: React.FC = () => {
                     position: 'relative',
                     zIndex: 1,
                     border: 'none',
-                    borderRadius: 11,
-                    padding: '8px 4px',
+                    borderRadius: 9.5,
+                    padding: '7px 4px',
                     fontSize: 13,
-                    fontWeight: 700,
+                    fontWeight: active ? 600 : 500,
                     cursor: 'pointer',
                     background: 'transparent',
-                    color: active ? '#FFFFFF' : 'rgba(255, 255, 255, 0.85)',
-                    textShadow: active ? '0 1px 2px rgba(0, 0, 0, 0.2)' : 'none',
+                    color: active ? 'var(--label-primary)' : 'var(--label-secondary)',
                   }}
                 >
                   {tab.label}
@@ -570,10 +583,9 @@ export const OnboardingView: React.FC = () => {
                 display: 'grid',
                 gridTemplateColumns: '1fr 1fr',
                 padding: 3,
-                borderRadius: 12,
-                background: 'rgba(255, 255, 255, 0.12)',
-                border: '1px solid rgba(255, 255, 255, 0.24)',
-                marginBottom: 15,
+                borderRadius: 11,
+                background: 'var(--bg-pill)',
+                marginBottom: 14,
               }}
             >
               <div
@@ -584,17 +596,17 @@ export const OnboardingView: React.FC = () => {
                   bottom: 3,
                   left: 3,
                   width: 'calc((100% - 6px) / 2)',
-                  borderRadius: 9.5,
-                  background: 'linear-gradient(135deg, #A8D672 0%, #2E7D4F 100%)',
-                  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.2)',
+                  borderRadius: 8.5,
+                  background: 'var(--bg-elevated)',
+                  boxShadow: '0 1px 4px rgba(0, 0, 0, 0.14)',
                   transform: `translateX(${mode === 'signup' ? 100 : 0}%)`,
-                  transition: 'transform 0.3s ease',
+                  transition: 'transform 0.3s var(--spring-ease)',
                   pointerEvents: 'none',
                 }}
               />
               <button
                 type="button"
-                className="login-gh-btn"
+                className="login-ios-btn"
                 data-testid="auth-mode-login"
                 onClick={() => {
                   triggerHaptic('selection');
@@ -605,20 +617,20 @@ export const OnboardingView: React.FC = () => {
                   position: 'relative',
                   zIndex: 1,
                   border: 'none',
-                  borderRadius: 9.5,
-                  padding: '7px 6px',
+                  borderRadius: 8.5,
+                  padding: '6.5px 6px',
                   fontSize: 12.5,
-                  fontWeight: 700,
+                  fontWeight: mode === 'login' ? 600 : 500,
                   cursor: 'pointer',
                   background: 'transparent',
-                  color: mode === 'login' ? '#FFFFFF' : 'rgba(255, 255, 255, 0.85)',
+                  color: mode === 'login' ? '#007AFF' : 'var(--label-secondary)',
                 }}
               >
                 Sign In
               </button>
               <button
                 type="button"
-                className="login-gh-btn"
+                className="login-ios-btn"
                 data-testid="auth-mode-signup"
                 onClick={() => {
                   triggerHaptic('selection');
@@ -629,13 +641,13 @@ export const OnboardingView: React.FC = () => {
                   position: 'relative',
                   zIndex: 1,
                   border: 'none',
-                  borderRadius: 9.5,
-                  padding: '7px 6px',
+                  borderRadius: 8.5,
+                  padding: '6.5px 6px',
                   fontSize: 12.5,
-                  fontWeight: 700,
+                  fontWeight: mode === 'signup' ? 600 : 500,
                   cursor: 'pointer',
                   background: 'transparent',
-                  color: mode === 'signup' ? '#FFFFFF' : 'rgba(255, 255, 255, 0.85)',
+                  color: mode === 'signup' ? '#007AFF' : 'var(--label-secondary)',
                 }}
               >
                 Citizen Sign Up
@@ -649,11 +661,11 @@ export const OnboardingView: React.FC = () => {
               data-testid="login-error-alert"
               style={{
                 marginBottom: 12,
-                padding: '11px 13px',
+                padding: '10px 12px',
                 borderRadius: 12,
-                background: 'rgba(185, 28, 28, 0.45)',
-                border: '1px solid rgba(254, 202, 202, 0.55)',
-                color: '#FFFFFF',
+                background: 'rgba(255, 59, 48, 0.12)',
+                border: '0.5px solid rgba(255, 59, 48, 0.4)',
+                color: '#FF3B30',
                 fontSize: 12.5,
               }}
             >
@@ -678,11 +690,11 @@ export const OnboardingView: React.FC = () => {
                       data-testid="dept-select"
                       value={selectedDepartment}
                       onChange={(e) => setSelectedDepartment(e.target.value)}
-                      className="login-gh-input"
+                      className="login-ios-input"
                       style={{ ...fieldStyle, paddingLeft: 36 }}
                     >
                       {SHIVAMOGGA_DEPARTMENTS.map((d) => (
-                        <option key={d.id} value={d.id} style={{ background: '#1B4332', color: '#FFFFFF' }}>{d.label}</option>
+                        <option key={d.id} value={d.id} style={{ background: 'var(--bg-card)', color: 'var(--label-primary)' }}>{d.label}</option>
                       ))}
                     </select>
                   </div>
@@ -709,7 +721,7 @@ export const OnboardingView: React.FC = () => {
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder={portalTab === 'admin' ? 'Enter admin username' : portalTab === 'department' ? 'Enter staff username' : 'Enter username'}
-                    className="login-gh-input"
+                    className="login-ios-input"
                     style={{ ...fieldStyle, paddingLeft: 36 }}
                   />
                 </div>
@@ -733,12 +745,12 @@ export const OnboardingView: React.FC = () => {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter password"
-                    className="login-gh-input"
+                    className="login-ios-input"
                     style={{ ...fieldStyle, paddingLeft: 36, paddingRight: 44 }}
                   />
                   <button
                     type="button"
-                    className="login-gh-btn"
+                    className="login-ios-btn"
                     aria-label={showPwd ? 'Hide password' : 'Show password'}
                     onClick={() => setShowPwd((s) => !s)}
                     style={{
@@ -750,7 +762,7 @@ export const OnboardingView: React.FC = () => {
                       borderRadius: 8,
                       padding: 5,
                       background: 'transparent',
-                      color: '#FFFFFF',
+                      color: 'var(--label-secondary)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -777,19 +789,17 @@ export const OnboardingView: React.FC = () => {
               <button
                 type="submit"
                 disabled={busy}
-                className="login-gh-btn"
+                className="login-ios-btn"
                 data-testid="login-submit-btn"
                 style={{
                   width: '100%',
-                  border: '1px solid rgba(255, 255, 255, 0.28)',
+                  border: 'none',
                   borderRadius: 12,
                   padding: '13px',
-                  background: 'linear-gradient(135deg, #A8D672 0%, #2E7D4F 100%)',
+                  background: '#007AFF',
                   color: '#FFFFFF',
                   fontSize: 15,
                   fontWeight: 700,
-                  textShadow: '0 1px 2px rgba(0, 0, 0, 0.28)',
-                  boxShadow: '0 6px 18px rgba(0, 0, 0, 0.24)',
                   cursor: 'pointer',
                   marginTop: 2,
                 }}
@@ -805,7 +815,7 @@ export const OnboardingView: React.FC = () => {
 
               <button
                 type="button"
-                className="login-gh-btn"
+                className="login-ios-btn"
                 data-testid="demo-quick-fill-btn"
                 onClick={() => {
                   triggerHaptic('selection');
@@ -815,13 +825,11 @@ export const OnboardingView: React.FC = () => {
                 }}
                 style={{
                   width: '100%',
-                  border: '1px solid rgba(255, 255, 255, 0.55)',
+                  border: '0.5px solid var(--hairline)',
                   borderRadius: 12,
                   padding: '10px 12px',
-                  background: 'rgba(255, 255, 255, 0.12)',
-                  backdropFilter: 'blur(12px)',
-                  WebkitBackdropFilter: 'blur(12px)',
-                  color: '#FFFFFF',
+                  background: 'var(--bg-grouped)',
+                  color: 'var(--tunga-teal)',
                   fontSize: 13,
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -832,7 +840,7 @@ export const OnboardingView: React.FC = () => {
 
               <button
                 type="button"
-                className="login-gh-btn"
+                className="login-ios-btn"
                 onClick={() => {
                   setMode('forgot');
                   setErrorMsg(null);
@@ -840,7 +848,7 @@ export const OnboardingView: React.FC = () => {
                 style={{
                   border: 'none',
                   background: 'transparent',
-                  color: '#C5E898',
+                  color: '#007AFF',
                   fontSize: 12.5,
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -856,21 +864,21 @@ export const OnboardingView: React.FC = () => {
             <form onSubmit={(e) => void handleSignup(e)} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <div>
                 <label style={labelStyle}>Full Name</label>
-                <input required className="login-gh-input" data-testid="reg-name-input" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Ananya Kulkarni" style={fieldStyle} />
+                <input required className="login-ios-input" data-testid="reg-name-input" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Ananya Kulkarni" style={fieldStyle} />
               </div>
               <div>
                 <label style={labelStyle}>Username (unique, case-insensitive)</label>
-                <input required className="login-gh-input" data-testid="reg-username-input" value={signupUsername} onChange={(e) => setSignupUsername(e.target.value)} placeholder="ananya_smg" style={fieldStyle} />
+                <input required className="login-ios-input" data-testid="reg-username-input" value={signupUsername} onChange={(e) => setSignupUsername(e.target.value)} placeholder="ananya_smg" style={fieldStyle} />
               </div>
               <div>
                 <label style={labelStyle}>Mobile Number</label>
                 <div style={{ display: 'flex', gap: 6 }}>
-                  <input required className="login-gh-input" data-testid="reg-mobile-input" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="9845012345" style={fieldStyle} />
+                  <input required className="login-ios-input" data-testid="reg-mobile-input" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="9845012345" style={fieldStyle} />
                   <button
                     type="button"
-                    className="login-gh-btn"
+                    className="login-ios-btn"
                     onClick={() => void handleRequestSignupOtp()}
-                    style={{ border: '1px solid rgba(255,255,255,0.3)', borderRadius: 12, padding: '0 14px', background: 'linear-gradient(135deg, #A8D672 0%, #2E7D4F 100%)', color: '#FFFFFF', fontWeight: 700, fontSize: 12, whiteSpace: 'nowrap', cursor: 'pointer' }}
+                    style={{ border: 'none', borderRadius: 12, padding: '0 14px', background: '#0D9488', color: '#FFFFFF', fontWeight: 700, fontSize: 12, whiteSpace: 'nowrap', cursor: 'pointer' }}
                   >
                     Send OTP
                   </button>
@@ -879,31 +887,31 @@ export const OnboardingView: React.FC = () => {
               {otpRequested && (
                 <div>
                   <label style={labelStyle}>OTP (check server console)</label>
-                  <input className="login-gh-input" data-testid="reg-otp-input" value={signupOtp} onChange={(e) => setSignupOtp(e.target.value)} placeholder="6-digit OTP" style={fieldStyle} />
+                  <input className="login-ios-input" data-testid="reg-otp-input" value={signupOtp} onChange={(e) => setSignupOtp(e.target.value)} placeholder="6-digit OTP" style={fieldStyle} />
                 </div>
               )}
               <div>
                 <label style={labelStyle}>Ward / Area</label>
-                <select className="login-gh-input" value={wardId} onChange={(e) => setWardId(Number(e.target.value))} style={fieldStyle}>
+                <select className="login-ios-input" value={wardId} onChange={(e) => setWardId(Number(e.target.value))} style={fieldStyle}>
                   {SHIVAMOGGA_WARDS.map((w) => (
-                    <option key={w.wardId} value={w.wardId} style={{ background: '#1B4332', color: '#FFFFFF' }}>Ward {w.wardId} • {w.nameEn}</option>
+                    <option key={w.wardId} value={w.wardId} style={{ background: 'var(--bg-card)', color: 'var(--label-primary)' }}>Ward {w.wardId} • {w.nameEn}</option>
                   ))}
                 </select>
               </div>
               <div>
                 <label style={labelStyle}>Password (min 8 characters)</label>
-                <input type="password" required minLength={8} className="login-gh-input" data-testid="reg-password-input" value={signupPwd} onChange={(e) => setSignupPwd(e.target.value)} placeholder="••••••••" style={fieldStyle} />
+                <input type="password" required minLength={8} className="login-ios-input" data-testid="reg-password-input" value={signupPwd} onChange={(e) => setSignupPwd(e.target.value)} placeholder="••••••••" style={fieldStyle} />
               </div>
               <div>
                 <label style={labelStyle}>Confirm Password</label>
-                <input type="password" required minLength={8} className="login-gh-input" data-testid="reg-confirm-input" value={signupConfirmPwd} onChange={(e) => setSignupConfirmPwd(e.target.value)} placeholder="••••••••" style={fieldStyle} />
+                <input type="password" required minLength={8} className="login-ios-input" data-testid="reg-confirm-input" value={signupConfirmPwd} onChange={(e) => setSignupConfirmPwd(e.target.value)} placeholder="••••••••" style={fieldStyle} />
               </div>
               <button
                 type="submit"
                 disabled={busy}
-                className="login-gh-btn"
+                className="login-ios-btn"
                 data-testid="reg-submit-btn"
-                style={{ width: '100%', border: '1px solid rgba(255,255,255,0.28)', borderRadius: 12, padding: '13px', background: 'linear-gradient(135deg, #A8D672 0%, #2E7D4F 100%)', color: '#FFFFFF', fontSize: 15, fontWeight: 700, textShadow: '0 1px 2px rgba(0,0,0,0.28)', cursor: 'pointer' }}
+                style={{ width: '100%', border: 'none', borderRadius: 12, padding: '13px', background: '#007AFF', color: '#FFFFFF', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}
               >
                 {busy ? 'Creating Account...' : 'Create Citizen Account'}
               </button>
@@ -916,23 +924,23 @@ export const OnboardingView: React.FC = () => {
                 <form onSubmit={(e) => void handleSendForgotOtp(e)} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                   <div>
                     <label style={labelStyle}>Username or Mobile</label>
-                    <input required className="login-gh-input" value={forgotTarget} onChange={(e) => setForgotTarget(e.target.value)} placeholder="username or +91..." style={fieldStyle} />
+                    <input required className="login-ios-input" value={forgotTarget} onChange={(e) => setForgotTarget(e.target.value)} placeholder="username or +91..." style={fieldStyle} />
                   </div>
-                  <button type="submit" className="login-gh-btn" style={{ border: '1px solid rgba(255,255,255,0.28)', borderRadius: 12, padding: 13, background: 'linear-gradient(135deg, #A8D672 0%, #2E7D4F 100%)', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
+                  <button type="submit" className="login-ios-btn" style={{ border: 'none', borderRadius: 12, padding: 13, background: '#007AFF', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
                     Send Reset OTP
                   </button>
                 </form>
               ) : (
                 <form onSubmit={(e) => void handleConfirmReset(e)} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  <input required className="login-gh-input" value={forgotOtp} onChange={(e) => setForgotOtp(e.target.value)} placeholder="6-digit OTP from server console" style={fieldStyle} />
-                  <input type="password" minLength={8} required className="login-gh-input" value={forgotNewPwd} onChange={(e) => setForgotNewPwd(e.target.value)} placeholder="New Password" style={fieldStyle} />
-                  <input type="password" minLength={8} required className="login-gh-input" value={forgotConfirmPwd} onChange={(e) => setForgotConfirmPwd(e.target.value)} placeholder="Confirm Password" style={fieldStyle} />
-                  <button type="submit" disabled={busy} className="login-gh-btn" style={{ border: '1px solid rgba(255,255,255,0.28)', borderRadius: 12, padding: 13, background: 'linear-gradient(135deg, #A8D672 0%, #2E7D4F 100%)', color: '#FFFFFF', fontWeight: 700, cursor: 'pointer' }}>
+                  <input required className="login-ios-input" value={forgotOtp} onChange={(e) => setForgotOtp(e.target.value)} placeholder="6-digit OTP from server console" style={fieldStyle} />
+                  <input type="password" minLength={8} required className="login-ios-input" value={forgotNewPwd} onChange={(e) => setForgotNewPwd(e.target.value)} placeholder="New Password" style={fieldStyle} />
+                  <input type="password" minLength={8} required className="login-ios-input" value={forgotConfirmPwd} onChange={(e) => setForgotConfirmPwd(e.target.value)} placeholder="Confirm Password" style={fieldStyle} />
+                  <button type="submit" disabled={busy} className="login-ios-btn" style={{ border: 'none', borderRadius: 12, padding: 13, background: '#34C759', color: '#FFFFFF', fontWeight: 700, cursor: 'pointer' }}>
                     Reset Password
                   </button>
                 </form>
               )}
-              <button type="button" className="login-gh-btn" onClick={() => setMode('login')} style={{ border: 'none', background: 'transparent', color: '#C5E898', fontSize: 12.5, fontWeight: 600, cursor: 'pointer' }}>
+              <button type="button" className="login-ios-btn" onClick={() => setMode('login')} style={{ border: 'none', background: 'transparent', color: '#007AFF', fontSize: 12.5, fontWeight: 600, cursor: 'pointer' }}>
                 Back to Login
               </button>
             </div>
@@ -944,14 +952,22 @@ export const OnboardingView: React.FC = () => {
               marginTop: 14,
               padding: '10px 12px',
               borderRadius: 12,
-              border: '1px solid rgba(255, 255, 255, 0.28)',
-              background: 'rgba(15, 23, 18, 0.42)',
-              color: 'rgba(255, 255, 255, 0.94)',
+              border: '0.5px solid rgba(255, 149, 0, 0.32)',
+              background: 'rgba(255, 149, 0, 0.1)',
+              color: 'var(--label-secondary)',
               fontSize: 12,
               lineHeight: 1.45,
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: 8,
             }}
           >
-            Demo logins only. A live system needs server-side authentication.
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF9500" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: 1 }}>
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="16" x2="12" y2="12" />
+              <line x1="12" y1="8" x2="12.01" y2="8" />
+            </svg>
+            <span>Demo logins only. A live system needs server-side authentication.</span>
           </div>
         </section>
 
@@ -959,10 +975,9 @@ export const OnboardingView: React.FC = () => {
           style={{
             textAlign: 'center',
             fontSize: 11.5,
-            color: 'rgba(255, 255, 255, 0.9)',
+            color: 'var(--label-secondary)',
             lineHeight: 1.45,
             padding: '6px 12px',
-            textShadow: '0 1px 3px rgba(0, 0, 0, 0.45)',
           }}
         >
           Independent prototype. Not an official government website and not affiliated with any government body.
