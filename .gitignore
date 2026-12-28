@@ -12,3 +12,12 @@ server/tunga2.sqlite-*
 server/backups/
 server/uploads/
 *.log
+
+# Local authentication keys and private environment files
+server/.jwt-secret.local
+**/.env
+**/.env.local
+**/.env.*.local
+**/.jwt-secret.local
+!.env.example
+!**/.env.example
