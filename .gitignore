@@ -21,3 +21,7 @@ server/.jwt-secret.local
 **/.jwt-secret.local
 !.env.example
 !**/.env.example
+
+# Rotated local key and temporary env replacement files
+**/.jwt-secret.v2.local
+**/.env.rotate-*

@@ -53,6 +53,10 @@ npm run dev
 
 Open http://localhost:5173. The Vite development server proxies API requests to port 8787. Use synthetic test data only; do not enter real civic complaints or private contact details into the academic demo.
 
+### Rotate your local JWT signing key
+
+After updating an existing checkout, stop the local API, run `npm run security:rotate-jwt`, and restart `npm run server`. The key is generated locally, stored in ignored `.env`, and never printed. See [security policy](SECURITY.md) for externally configured keys and hosted instances.
+
 ### Tests and build
 
 ```bash
