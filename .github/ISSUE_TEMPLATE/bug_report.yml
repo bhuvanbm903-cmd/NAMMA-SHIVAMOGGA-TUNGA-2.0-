@@ -1,0 +1,26 @@
+name: Bug report
+description: Report a reproducible issue found while testing the prototype
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: Use synthetic data only. Never include credentials, actual citizen details or security vulnerabilities.
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: List the steps and identify the role tested.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, device and version or commit
+    validations:
+      required: true
