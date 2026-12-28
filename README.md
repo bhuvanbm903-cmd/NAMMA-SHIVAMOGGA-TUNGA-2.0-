@@ -64,7 +64,17 @@ The existing tests cover complaint routing, session persistence, server-side sec
 
 ## Demo and screenshots
 
-The linked web demo is an academic demonstration. Verified screenshots of the current interface can be added here when available. If you contribute screenshots, use demo data only and remove personal information.
+The screenshots below were captured from the deployed academic web demo on 28 December 2026. The dashboard shows demonstration data, not verified municipal statistics or evidence of actual adoption.
+
+### Login screen
+
+![Deployed demo login screen](demo-login.jpg)
+
+### Citizen dashboard
+
+![Deployed demo citizen dashboard showing sample data](demo-citizen-dashboard.jpg)
+
+If you contribute screenshots, use demo data only and remove personal information.
 
 ## Feedback and contribution
 
