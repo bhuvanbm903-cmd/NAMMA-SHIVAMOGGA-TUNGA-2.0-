@@ -110,6 +110,7 @@ export const OnboardingView: React.FC = () => {
   const { language, setLanguage } = useTranslation();
   const { signIn, setConsent, consent, showToast, darkMode, setDarkMode } = useAppState();
 
+  const hostedDemo = typeof window !== 'undefined' && window.location.hostname.endsWith('.vercel.app');
   const [portalTab, setPortalTab] = useState<PortalTab>('citizen');
   const [selectedDepartment, setSelectedDepartment] = useState<string>('ENGINEERING_ROADS');
   const [mode, setMode] = useState<AuthMode>('login');
@@ -813,7 +814,7 @@ export const OnboardingView: React.FC = () => {
                       : 'Login'}
               </button>
 
-              <button
+              {!hostedDemo && <button
                 type="button"
                 className="login-ios-btn"
                 data-testid="demo-quick-fill-btn"
@@ -836,9 +837,9 @@ export const OnboardingView: React.FC = () => {
                 }}
               >
                 Use demo login
-              </button>
+              </button>}
 
-              <button
+              {!hostedDemo && <button
                 type="button"
                 className="login-ios-btn"
                 onClick={() => {
@@ -856,7 +857,7 @@ export const OnboardingView: React.FC = () => {
                 }}
               >
                 Forgot password? Reset via OTP
-              </button>
+              </button>}
             </form>
           )}
 
@@ -871,17 +872,17 @@ export const OnboardingView: React.FC = () => {
                 <input required className="login-ios-input" data-testid="reg-username-input" value={signupUsername} onChange={(e) => setSignupUsername(e.target.value)} placeholder="ananya_smg" style={fieldStyle} />
               </div>
               <div>
-                <label style={labelStyle}>Mobile Number</label>
+                <label style={labelStyle}>{hostedDemo ? 'Test mobile number (use 0000000000)' : 'Mobile Number'}</label>
                 <div style={{ display: 'flex', gap: 6 }}>
                   <input required className="login-ios-input" data-testid="reg-mobile-input" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="9845012345" style={fieldStyle} />
-                  <button
+                  {!hostedDemo && <button
                     type="button"
                     className="login-ios-btn"
                     onClick={() => void handleRequestSignupOtp()}
                     style={{ border: 'none', borderRadius: 12, padding: '0 14px', background: '#0D9488', color: '#FFFFFF', fontWeight: 700, fontSize: 12, whiteSpace: 'nowrap', cursor: 'pointer' }}
                   >
                     Send OTP
-                  </button>
+                  </button>}
                 </div>
               </div>
               {otpRequested && (
@@ -967,7 +968,7 @@ export const OnboardingView: React.FC = () => {
               <line x1="12" y1="16" x2="12" y2="12" />
               <line x1="12" y1="8" x2="12.01" y2="8" />
             </svg>
-            <span>Demo logins only. A live system needs server-side authentication.</span>
+            <span>{hostedDemo ? 'Hosted academic prototype. Use invented names and contact details only. Test accounts and complaints may be erased on restart. SMS verification and password reset are unavailable.' : 'Demo logins only. A live system needs server-side authentication.'}</span>
           </div>
         </section>
 
@@ -986,3 +987,4 @@ export const OnboardingView: React.FC = () => {
     </div>
   );
 };
+
