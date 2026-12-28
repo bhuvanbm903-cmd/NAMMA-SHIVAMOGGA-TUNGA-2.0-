@@ -14,17 +14,18 @@ import {
 import { authenticateRequest, parseCookies } from './rbac.mjs';
 
 function buildAuthCookies({ accessToken, refreshToken, csrfToken, clear = false }) {
+  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
   if (clear) {
     return [
-      'tunga_access=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0',
-      'tunga_refresh=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0',
-      'tunga_csrf=; SameSite=Lax; Path=/; Max-Age=0',
+      `tunga_access=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${secure}`,
+      `tunga_refresh=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${secure}`,
+      `tunga_csrf=; SameSite=Lax; Path=/; Max-Age=0${secure}`,
     ];
   }
   return [
-    `tunga_access=${encodeURIComponent(accessToken)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${ACCESS_TOKEN_TTL_SECONDS}`,
-    `tunga_refresh=${encodeURIComponent(refreshToken)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${REFRESH_TOKEN_TTL_SECONDS}`,
-    `tunga_csrf=${encodeURIComponent(csrfToken)}; SameSite=Lax; Path=/; Max-Age=${REFRESH_TOKEN_TTL_SECONDS}`,
+    `tunga_access=${encodeURIComponent(accessToken)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${ACCESS_TOKEN_TTL_SECONDS}${secure}`,
+    `tunga_refresh=${encodeURIComponent(refreshToken)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${REFRESH_TOKEN_TTL_SECONDS}${secure}`,
+    `tunga_csrf=${encodeURIComponent(csrfToken)}; SameSite=Lax; Path=/; Max-Age=${REFRESH_TOKEN_TTL_SECONDS}${secure}`,
   ];
 }
 
@@ -94,6 +95,10 @@ function issueSessionAndTokens(db, user, meta = {}) {
 }
 
 export async function handleAuthRoutes({ req, apiPath, db, uploadsDir, readBody }) {
+  // The built-in mock OTP is local-only; it cannot deliver an SMS.
+  if (process.env.NODE_ENV === 'production' && apiPath.startsWith('/auth/otp/')) {
+    return { status: 503, data: { error: 'SMS verification is not configured for this hosted demo.' } };
+  }
   // POST /auth/otp/request
   if (req.method === 'POST' && apiPath === '/auth/otp/request') {
     const body = await readBody(req);
@@ -654,3 +659,4 @@ export async function handleAuthRoutes({ req, apiPath, db, uploadsDir, readBody 
 
   return null;
 }
+

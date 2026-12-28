@@ -43,11 +43,16 @@ export function createTungaApp({
     backupTimer.unref();
   }
 
+  const allowedOrigin = process.env.DEMO_FRONTEND_ORIGIN?.trim();
+  const originIsAllowed = (origin) => !origin || !allowedOrigin || origin === allowedOrigin;
+
   function sendJson(req, res, status, data, extraHeaders = {}) {
     const origin = req.headers.origin;
     const headers = {
       'Content-Type': 'application/json; charset=utf-8',
-      'Access-Control-Allow-Origin': origin ?? '*',
+      ...(originIsAllowed(origin) ? { 'Access-Control-Allow-Origin': origin ?? '*' } : {}),
+      'Vary': 'Origin',
+      'Cache-Control': 'no-store',
       'Access-Control-Allow-Credentials': 'true',
       'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-CSRF-Token, X-Client-Platform',
@@ -118,6 +123,9 @@ export function createTungaApp({
   }
 
   const server = http.createServer(async (req, res) => {
+    if (!originIsAllowed(req.headers.origin)) {
+      return sendJson(req, res, 403, { error: 'Origin not allowed' });
+    }
     if (req.method === 'OPTIONS') {
       return sendJson(req, res, 204, {});
     }
@@ -130,8 +138,7 @@ export function createTungaApp({
       return sendJson(req, res, 200, {
         service: 'Namma Shivamogga (Tunga 2.0) API',
         status: 'ok',
-        sqlite: dbPath,
-        uploadsDir,
+        ...(process.env.NODE_ENV !== 'production' ? { sqlite: dbPath, uploadsDir } : {}),
       });
     }
 
@@ -172,3 +179,4 @@ export function createTungaApp({
       }),
   };
 }
+
