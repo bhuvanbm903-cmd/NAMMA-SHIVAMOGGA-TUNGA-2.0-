@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
-import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { resolveJwtSecret } from './jwt-key.mjs';
 
 const require = createRequire(import.meta.url);
 
@@ -36,20 +36,11 @@ export const VALID_ROLES = [
 let cachedRuntimeSecret = null;
 
 export function getJwtSecret() {
-  if (process.env.JWT_SECRET && process.env.JWT_SECRET.trim().length >= 16) {
-    return process.env.JWT_SECRET.trim();
+  // A configured key is validated even if a local key was previously cached.
+  if (process.env.JWT_SECRET?.trim() || process.env.NODE_ENV === 'production') {
+    return resolveJwtSecret();
   }
-  const secretFile = path.resolve(process.cwd(), 'server', '.jwt-secret.local');
-  if (cachedRuntimeSecret) return cachedRuntimeSecret;
-  if (fs.existsSync(secretFile)) {
-    cachedRuntimeSecret = fs.readFileSync(secretFile, 'utf8').trim();
-    if (cachedRuntimeSecret.length >= 32) return cachedRuntimeSecret;
-  }
-  const generated = crypto.randomBytes(48).toString('hex');
-  fs.mkdirSync(path.dirname(secretFile), { recursive: true });
-  fs.writeFileSync(secretFile, generated, { mode: 0o600 });
-  cachedRuntimeSecret = generated;
-  return generated;
+  return cachedRuntimeSecret ??= resolveJwtSecret();
 }
 
 export async function hashPasswordArgon2id(plainPassword) {
