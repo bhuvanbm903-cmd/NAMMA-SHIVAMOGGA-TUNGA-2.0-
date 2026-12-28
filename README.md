@@ -5,6 +5,7 @@ A student-developed civic grievance and municipal-service prototype for Shivamog
 **Project status:** Academic prototype under development. This is not an official municipal service; real-world deployment or adoption by government departments has not been independently verified.
 
 - [Web demo](https://namma-shivamogga-tunga-2-0.vercel.app)
+- [Hosted API health check](https://namma-shivamogga-tunga-api.onrender.com/api/health)
 - [Report a bug or suggest an improvement](https://github.com/bhuvanbm903-cmd/NAMMA-SHIVAMOGGA-TUNGA-2.0-/issues)
 - [Contribution guide](CONTRIBUTING.md) · [Security policy](SECURITY.md) · [MIT license](LICENSE)
 
@@ -66,6 +67,14 @@ npm run build
 
 The existing tests cover complaint routing, session persistence, server-side security and UI flows. See [Actions](https://github.com/bhuvanbm903-cmd/NAMMA-SHIVAMOGGA-TUNGA-2.0-/actions) for actual CI results. For the separate NestJS service, see [backend/README.md](backend/README.md).
 
+## Hosted academic demo (Render + Vercel)
+
+The Node.js SQLite API is deployed on Render's free web-service plan, in Singapore. Vercel forwards `/api/*` requests to the API using `vercel.json`. The hosted database and uploads are separate from local development and can be erased on inactivity, restart, or redeploy. Use only invented test names, contact details, complaints, and files. The first request after inactivity can be slow. Do not use the hosted demo for official civic services, real personal data, or durable storage.
+
+Render settings: repository root, branch `main`, Node.js 24.24.0, build `npm ci --prefix backend --omit=dev`, start `npm run server`, health path `/api/health`. Set `NODE_ENV=production`, `DEMO_FRONTEND_ORIGIN` to the web demo origin, and a privately generated `JWT_SECRET` in Render's environment settings. No signing key belongs in Git.
+
+Hosted users start with a fresh database. Sign up a synthetic citizen account with a unique password; existing offline/local accounts are not imported. SMS OTP and password reset are unavailable until a real, verified SMS provider is integrated. Public privileged demo credentials are not seeded on the hosted service. Admin and department demonstration accounts require deliberate secure provisioning.
+
 ## Demo and screenshots
 
 The screenshots below were captured from the deployed academic web demo on 28 December 2026. The dashboard shows demonstration data, not verified municipal statistics or evidence of actual adoption.
@@ -87,3 +96,4 @@ Try the local prototype with synthetic data and share reproducible feedback via 
 ## License
 
 Original project software is licensed under the [MIT License](LICENSE). Third-party dependencies, assets and other material retain their applicable licenses. The license does not imply municipal endorsement or authorization.
+
